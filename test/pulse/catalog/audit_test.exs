@@ -5,7 +5,7 @@ defmodule Pulse.Catalog.AuditTest do
   Критерий этапа 2: аудит фиксирует создание, изменение и удаление
   записей, включая организацию-владельца.
   """
-  use Pulse.DataCase, async: true
+  use Pulse.DataCase, async: false
 
   import Pulse.Factory
   require Ash.Query

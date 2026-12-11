@@ -6,7 +6,7 @@ defmodule PulseWeb.PayrollLiveTest do
   начисление строится по сотрудникам; зарплата доступна ролям;
   справочники физлиц и сотрудников ведутся из интерфейса.
   """
-  use PulseWeb.ConnCase, async: true
+  use PulseWeb.ConnCase, async: false
 
   import Phoenix.LiveViewTest
   import Pulse.Factory

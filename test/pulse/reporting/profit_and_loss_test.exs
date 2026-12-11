@@ -4,7 +4,7 @@ defmodule Pulse.Reporting.ProfitAndLossTest do
 
   Критерий этапа 6: отчёты руководителя показывают прибыль и убыток.
   """
-  use Pulse.DataCase, async: true
+  use Pulse.DataCase, async: false
 
   import Pulse.Factory
   require Ash.Query

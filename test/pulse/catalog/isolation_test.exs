@@ -5,7 +5,7 @@ defmodule Pulse.Catalog.IsolationTest do
   Критерий этапа 2: данные чужой организации недоступны — ни в списке,
   ни по прямой ссылке.
   """
-  use Pulse.DataCase, async: true
+  use Pulse.DataCase, async: false
 
   import Pulse.Factory
   require Ash.Query

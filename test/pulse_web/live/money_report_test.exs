@@ -6,7 +6,7 @@ defmodule PulseWeb.MoneyReportTest do
   Критерии этапа 5: акт сверки сходится с регистром расчётов;
   кассовая книга и отчёты о движении денег строятся по регистру.
   """
-  use PulseWeb.ConnCase, async: true
+  use PulseWeb.ConnCase, async: false
 
   import Phoenix.LiveViewTest
   import Pulse.Factory

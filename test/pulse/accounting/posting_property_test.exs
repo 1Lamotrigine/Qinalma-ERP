@@ -6,7 +6,7 @@ defmodule Pulse.Accounting.PostingPropertyTest do
   «провести → отменить» возвращает регистры в исходное состояние и
   остатки не уходят в минус при допустимом порядке документов.
   """
-  use Pulse.DataCase, async: true
+  use Pulse.DataCase, async: false
   use ExUnitProperties
 
   import Pulse.Factory
@@ -73,7 +73,7 @@ defmodule Pulse.Accounting.PostingPropertyTest do
             expenses <- list_of(integer(1..30), min_length: 1, max_length: 4),
             max_runs: 15
           ) do
-      %{actor: actor, warehouse: warehouse, nomenclature: nomenclature} = context
+      %{actor: actor, nomenclature: nomenclature} = context
 
       # Каждая итерация работает со своим складом: свойство проверяет
       # арифметику остатка, а не накопленное состояние прошлых прогонов.

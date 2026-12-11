@@ -5,7 +5,7 @@ defmodule Pulse.Core.PermissionsTest do
   Критерий этапа 2: доступ проверяется по матрице из БД, запрет по
   умолчанию, а роль без гранта не видит справочник (кладовщик — банки).
   """
-  use Pulse.DataCase, async: true
+  use Pulse.DataCase, async: false
 
   import Pulse.Factory
   require Ash.Query

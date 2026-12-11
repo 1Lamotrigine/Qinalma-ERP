@@ -6,7 +6,7 @@ defmodule Pulse.Tax.InvoicesTest do
   печатается и выгружается в XML; ставка НДС берётся из
   законодательных параметров на дату документа.
   """
-  use Pulse.DataCase, async: true
+  use Pulse.DataCase, async: false
 
   import Pulse.Factory
   require Ash.Query

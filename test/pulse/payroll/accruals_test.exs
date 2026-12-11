@@ -6,7 +6,7 @@ defmodule Pulse.Payroll.AccrualsTest do
   документы проводятся и влияют на расчёт; ведомости на выплату связаны
   с банком и кассой; ИИН шифруется в базе.
   """
-  use Pulse.DataCase, async: true
+  use Pulse.DataCase, async: false
 
   import Pulse.Factory
   require Ash.Query

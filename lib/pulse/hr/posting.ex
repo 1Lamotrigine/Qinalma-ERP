@@ -43,7 +43,8 @@ defmodule Pulse.HR.Posting do
   defp run(document, actor, mode) do
     with :ok <- check_status(document, mode),
          :ok <- check_period(document, actor),
-         {:ok, result} <- transaction(document, actor, mode) do
+         {:ok, {result, notifications}} <- transaction(document, actor, mode) do
+      Ash.Notifier.notify(notifications)
       broadcast(document, mode)
       {:ok, result}
     end
@@ -68,16 +69,12 @@ defmodule Pulse.HR.Posting do
   defp transaction(document, actor, mode) do
     Pulse.Repo.transaction(fn ->
       with {:ok, effect} <- apply_effect(document, mode),
-           {:ok, updated} <- mark(document, effect, actor, mode) do
-        updated
+           {:ok, updated, notifications} <- mark(document, effect, actor, mode) do
+        {updated, notifications}
       else
         {:error, error} -> Pulse.Repo.rollback(error)
       end
     end)
-    |> case do
-      {:ok, updated} -> {:ok, updated}
-      {:error, error} -> {:error, error}
-    end
   end
 
   # При проведении карточка меняется по документу, при отмене —
@@ -134,14 +131,17 @@ defmodule Pulse.HR.Posting do
     # к состоянию на момент проведения.
     previous = current_snapshot(document, effect)
 
-    with {:ok, employee} <- apply_employee(document, effect) do
-      update_document(document, employee, previous, actor, :post)
+    with {:ok, employee, changes} <- apply_employee(document, effect),
+         {:ok, updated, notifications} <-
+           update_document(document, employee, previous, actor, :post) do
+      {:ok, updated, changes ++ notifications}
     end
   end
 
   defp mark(document, effect, actor, :unpost) do
-    with {:ok, _employee} <- restore_employee(document, effect) do
-      update_document(document, nil, nil, actor, :unpost)
+    with {:ok, _, changes} <- restore_employee(document, effect),
+         {:ok, updated, notifications} <- update_document(document, nil, nil, actor, :unpost) do
+      {:ok, updated, changes ++ notifications}
     end
   end
 
@@ -155,11 +155,11 @@ defmodule Pulse.HR.Posting do
     |> effect_attrs()
     |> then(&Ash.Changeset.for_create(Employee, :create, &1))
     |> Ash.Changeset.set_tenant(document.organization_id)
-    |> Ash.create(authorize?: false, tenant: document.organization_id)
-    |> case do
-      {:ok, employee} -> {:ok, employee}
-      {:error, error} -> {:error, error}
-    end
+    |> Ash.create(
+      authorize?: false,
+      tenant: document.organization_id,
+      return_notifications?: true
+    )
   end
 
   defp apply_employee(document, %{employee: employee}) do
@@ -167,26 +167,26 @@ defmodule Pulse.HR.Posting do
     |> employee_changeset(document)
   end
 
-  defp employee_changeset(nil, _document), do: {:ok, nil}
+  defp employee_changeset(nil, _document), do: {:ok, nil, []}
 
   defp employee_changeset(%Employee{} = employee, document) do
     employee
     |> Ash.Changeset.for_update(:update, effect_attrs(document))
     |> Ash.Changeset.set_tenant(document.organization_id)
-    |> Ash.update(authorize?: false, tenant: document.organization_id)
-    |> case do
-      {:ok, updated} -> {:ok, updated}
-      {:error, error} -> {:error, error}
-    end
+    |> Ash.update(
+      authorize?: false,
+      tenant: document.organization_id,
+      return_notifications?: true
+    )
   end
 
   # Отмена возвращает карточку к снимку, сделанному при проведении.
-  defp restore_employee(%{kind: :hiring, employee_id: nil}, _effect), do: {:ok, nil}
+  defp restore_employee(%{kind: :hiring, employee_id: nil}, _effect), do: {:ok, nil, []}
 
   defp restore_employee(document, %{employee: snapshot}) when is_map(snapshot) do
     case employee(document) do
       nil ->
-        {:ok, nil}
+        {:ok, nil, []}
 
       %Employee{} = employee ->
         attrs =
@@ -197,15 +197,15 @@ defmodule Pulse.HR.Posting do
         employee
         |> Ash.Changeset.for_update(:update, attrs)
         |> Ash.Changeset.set_tenant(document.organization_id)
-        |> Ash.update(authorize?: false, tenant: document.organization_id)
-        |> case do
-          {:ok, updated} -> {:ok, updated}
-          {:error, error} -> {:error, error}
-        end
+        |> Ash.update(
+          authorize?: false,
+          tenant: document.organization_id,
+          return_notifications?: true
+        )
     end
   end
 
-  defp restore_employee(_document, _effect), do: {:ok, nil}
+  defp restore_employee(_document, _effect), do: {:ok, nil, []}
 
   # Снимок читается из jsonb со строковыми ключами; приводим к атомным,
   # чтобы дальше работать одинаково.
@@ -247,14 +247,22 @@ defmodule Pulse.HR.Posting do
       employee_id: employee && employee.id
     })
     |> Ash.Changeset.set_tenant(document.organization_id)
-    |> Ash.update(authorize?: false, tenant: document.organization_id)
+    |> Ash.update(
+      authorize?: false,
+      tenant: document.organization_id,
+      return_notifications?: true
+    )
   end
 
   defp update_document(document, _employee, _snapshot, _actor, :unpost) do
     document
     |> Ash.Changeset.for_update(:mark_draft, %{status: :draft, posted_at: nil, posted_by: nil})
     |> Ash.Changeset.set_tenant(document.organization_id)
-    |> Ash.update(authorize?: false, tenant: document.organization_id)
+    |> Ash.update(
+      authorize?: false,
+      tenant: document.organization_id,
+      return_notifications?: true
+    )
   end
 
   defp employee(%{employee_id: nil}), do: nil
@@ -275,6 +283,9 @@ defmodule Pulse.HR.Posting do
   # Снимок полей карточки, которые меняют кадровые документы.
   defp snapshot(employee) do
     %{
+      trip_from: employee.trip_from,
+      trip_to: employee.trip_to,
+      trip_destination: employee.trip_destination,
       position_id: employee.position_id,
       department_id: employee.department_id,
       salary: employee.salary && Decimal.to_string(employee.salary),

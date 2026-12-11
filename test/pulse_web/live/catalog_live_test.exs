@@ -3,7 +3,7 @@ defmodule PulseWeb.CatalogLiveTest do
   Работа со справочниками в рабочей области: журнал с реальными данными,
   форма элемента, переключение активной организации.
   """
-  use PulseWeb.ConnCase, async: true
+  use PulseWeb.ConnCase, async: false
 
   import Phoenix.LiveViewTest
   import Pulse.Factory

@@ -7,7 +7,7 @@ defmodule Pulse.Accounting.PostingTest do
   в исходное состояние; остаток не уходит в минус; проведение и
   отмена идут в одной транзакции.
   """
-  use Pulse.DataCase, async: true
+  use Pulse.DataCase, async: false
 
   import Pulse.Factory
   require Ash.Query

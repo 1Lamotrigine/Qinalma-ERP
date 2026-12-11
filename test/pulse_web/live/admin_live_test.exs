@@ -2,7 +2,7 @@ defmodule PulseWeb.AdminLiveTest do
   @moduledoc """
   Экран «Настройки пользователей и прав»: пользователи, роли и матрица прав.
   """
-  use PulseWeb.ConnCase, async: true
+  use PulseWeb.ConnCase, async: false
 
   import Phoenix.LiveViewTest
   import Pulse.Factory

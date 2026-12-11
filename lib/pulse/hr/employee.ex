@@ -38,7 +38,10 @@ defmodule Pulse.HR.Employee do
         :salary,
         :bank_account,
         :status,
-        :dismissal_date
+        :dismissal_date,
+        :trip_from,
+        :trip_to,
+        :trip_destination
       ])
     end
   end

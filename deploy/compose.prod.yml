@@ -1,0 +1,28 @@
+services:
+  web:
+    image: ${PULSE_IMAGE:?Укажите образ приложения с тегом релиза или digest}
+    build: !reset null
+    ports: !reset []
+    environment:
+      PHX_HOST: ${PHX_HOST:?Укажите публичное имя сервера}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Задайте пароль администратора}
+  db:
+    ports: !reset []
+    command: ["postgres", "-c", "log_min_duration_statement=200"]
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      PHX_HOST: ${PHX_HOST:?Укажите публичное имя сервера}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - web
+volumes:
+  caddy_data:
+  caddy_config:

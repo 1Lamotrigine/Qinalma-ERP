@@ -6,7 +6,7 @@ defmodule Pulse.Treasury.PaymentTest do
   денег; зачёт аванса срабатывает автоматически при оплате и реализации;
   акт сверки сходится с регистром расчётов.
   """
-  use Pulse.DataCase, async: true
+  use Pulse.DataCase, async: false
 
   import Pulse.Factory
   require Ash.Query
@@ -363,24 +363,6 @@ defmodule Pulse.Treasury.PaymentTest do
     loaded = reload(Sales.Shipment, shipment.id, actor)
     {:ok, posted} = Posting.post(loaded, actor, Pulse.Posting.SalesShipment)
     posted
-  end
-
-  defp add_line(resource, document, nomenclature_id, quantity, price) do
-    quantity = Decimal.new(quantity)
-    price = Decimal.new(price)
-
-    resource
-    |> Ash.Changeset.for_create(:create, %{
-      organization_id: document.organization_id,
-      document_id: document.id,
-      line_no: 1,
-      nomenclature_id: nomenclature_id,
-      quantity: quantity,
-      price: price,
-      amount: Decimal.mult(quantity, price)
-    })
-    |> Ash.Changeset.set_tenant(document.organization_id)
-    |> Ash.create!(authorize?: false)
   end
 
   defp reload(resource, id, actor) do

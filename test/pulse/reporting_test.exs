@@ -5,7 +5,7 @@ defmodule Pulse.ReportingTest do
   Критерий этапа 5: виджеты показывают настоящие цифры — остатки денег,
   долги покупателей и поставщиков, продажи за период.
   """
-  use Pulse.DataCase, async: true
+  use Pulse.DataCase, async: false
 
   import Pulse.Factory
   require Ash.Query

@@ -4,7 +4,7 @@ defmodule PulseWeb.InvoiceControllerTest do
 
   Критерий этапа: счёт-фактура выгружается в XML из интерфейса.
   """
-  use PulseWeb.ConnCase, async: true
+  use PulseWeb.ConnCase, async: false
 
   import Pulse.Factory
 

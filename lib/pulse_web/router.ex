@@ -35,7 +35,10 @@ defmodule PulseWeb.Router do
   scope "/", PulseWeb do
     pipe_through :browser
 
+    live "/sign-in", SignInLive
+
     sign_in_route(
+      path: "/auth/sign-in",
       register_path: "/register",
       reset_path: "/reset",
       auth_routes_prefix: "/auth",

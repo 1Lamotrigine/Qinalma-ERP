@@ -79,16 +79,21 @@ defmodule Pulse.Factory do
   Загружает матрицу прав по умолчанию и перезагружает кэш.
   """
   def seed_default_permissions! do
-    for {role, resource, action} <- Core.Roles.default_matrix() do
-      Ash.Changeset.for_create(Core.RolePermission, :create, %{
-        role: role,
-        resource: resource,
-        action: action,
-        allowed?: true
-      })
-      |> Ash.create!(authorize?: false)
-    end
+    now = DateTime.utc_now()
 
+    rows =
+      for {role, resource, action} <- Core.Roles.default_matrix() do
+        %{
+          role: role,
+          resource: resource,
+          action: action,
+          allowed?: true,
+          inserted_at: now,
+          updated_at: now
+        }
+      end
+
+    Pulse.Repo.insert_all("role_permissions", rows)
     Pulse.Core.Permissions.reload()
   end
 

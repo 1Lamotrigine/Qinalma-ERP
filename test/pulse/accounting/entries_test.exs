@@ -7,7 +7,7 @@ defmodule Pulse.Accounting.EntriesTest do
   кредиту; отмена убирает проводки вместе с движениями; ОСВ, карточка
   и анализ счёта дают согласованные цифры.
   """
-  use Pulse.DataCase, async: true
+  use Pulse.DataCase, async: false
 
   import Pulse.Factory
   require Ash.Query
@@ -45,8 +45,6 @@ defmodule Pulse.Accounting.EntriesTest do
 
   describe "проводки при проведении" do
     test "поступление создаёт проводку Дт 1330 Кт 3310", context do
-      %{actor: actor} = context
-
       receipt = post_receipt(context, quantity: "10", price: "1000")
 
       assert [entry] = Entries.for_document(receipt)
@@ -59,8 +57,6 @@ defmodule Pulse.Accounting.EntriesTest do
     end
 
     test "реализация создаёт проводку Дт 1210 Кт 6010", context do
-      %{actor: actor} = context
-
       post_receipt(context, quantity: "10", price: "1000")
       shipment = post_shipment(context, quantity: "4", price: "1500")
 
@@ -72,7 +68,7 @@ defmodule Pulse.Accounting.EntriesTest do
     end
 
     test "субконто заполнены по сторонам проводки", context do
-      %{actor: actor, counterparty: counterparty, nomenclature: nomenclature} = context
+      %{counterparty: counterparty, nomenclature: nomenclature} = context
 
       receipt = post_receipt(context, quantity: "1", price: "100")
       assert [entry] = Entries.for_document(receipt)
@@ -175,7 +171,7 @@ defmodule Pulse.Accounting.EntriesTest do
 
   describe "обороты по счёту" do
     test "считает обороты и сальдо", context do
-      %{actor: actor, organization: organization} = context
+      %{organization: organization} = context
 
       post_receipt(context, quantity: "10", price: "1000")
 

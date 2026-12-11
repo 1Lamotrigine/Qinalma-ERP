@@ -7,7 +7,7 @@ defmodule PulseWeb.TaxLiveTest do
   формируется из документа, печатается и выгружается в XML; налоговый
   учёт отделён от бухгалтерского.
   """
-  use PulseWeb.ConnCase, async: true
+  use PulseWeb.ConnCase, async: false
 
   import Phoenix.LiveViewTest
   import Pulse.Factory

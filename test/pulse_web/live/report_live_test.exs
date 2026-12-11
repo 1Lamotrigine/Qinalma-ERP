@@ -5,7 +5,7 @@ defmodule PulseWeb.ReportLiveTest do
   Критерий этапа 4: отчёты строятся из интерфейса и дают цифры,
   совпадающие с журналом проводок.
   """
-  use PulseWeb.ConnCase, async: true
+  use PulseWeb.ConnCase, async: false
 
   import Phoenix.LiveViewTest
   import Pulse.Factory

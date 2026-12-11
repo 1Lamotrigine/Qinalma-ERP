@@ -14,13 +14,17 @@ defmodule PulseWeb.SignInTest do
       assert html =~ "user[password]"
     end
 
-    test "вошедший пользователь не видит страницу входа как анонимный", %{conn: conn} do
-      _user = Pulse.Factory.create_user(%{email: "viewer@qinalma.local"})
+    test "вход по короткому логину открывает рабочую область", %{conn: conn} do
+      Pulse.Factory.create_user(%{email: "admin", password: "admin"})
+      {:ok, view, _html} = live(conn, ~p"/sign-in")
 
-      {:ok, _view, html} = live(conn, ~p"/sign-in")
+      response =
+        view
+        |> form("form", user: %{email: "admin", password: "admin"})
+        |> submit_form(conn)
 
-      # Форма входа доступна анонимному пользователю
-      assert html =~ "user[email]"
+      assert redirected_to(response) == "/"
+      assert {:ok, _, _} = live(recycle(response), ~p"/")
     end
   end
 end

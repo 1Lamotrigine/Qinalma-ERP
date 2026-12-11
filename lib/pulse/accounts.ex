@@ -5,7 +5,7 @@ defmodule Pulse.Accounts do
   На этапе 0 содержит только ресурс пользователя. Организации, роли и
   матрица прав появляются на этапе 2.
   """
-  use Ash.Domain, otp_app: :pulse, extensions: [AshAuthentication]
+  use Ash.Domain, otp_app: :pulse
   require Ash.Query
 
   resources do

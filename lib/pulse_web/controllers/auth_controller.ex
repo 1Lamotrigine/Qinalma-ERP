@@ -18,7 +18,7 @@ defmodule PulseWeb.AuthController do
 
   def failure(conn, _activity, _reason) do
     conn
-    |> put_flash(:error, "Неверный email или пароль")
+    |> put_flash(:error, "Неверный логин или пароль")
     |> redirect(to: ~p"/sign-in")
   end
 

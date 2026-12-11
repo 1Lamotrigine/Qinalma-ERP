@@ -8,7 +8,7 @@ defmodule Pulse.Accounting.PeriodsTest do
   проведение задним числом в открытом периоде корректно пересчитывает
   затронутый месяц.
   """
-  use Pulse.DataCase, async: true
+  use Pulse.DataCase, async: false
 
   import Pulse.Factory
   require Ash.Query

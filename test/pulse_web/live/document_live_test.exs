@@ -5,7 +5,7 @@ defmodule PulseWeb.DocumentLiveTest do
   Критерий этапа 3: сценарий «хаб → журнал → создать → провести»
   проходит целиком через интерфейс.
   """
-  use PulseWeb.ConnCase, async: true
+  use PulseWeb.ConnCase, async: false
 
   import Phoenix.LiveViewTest
   import Pulse.Factory

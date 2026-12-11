@@ -6,12 +6,11 @@ defmodule Pulse.Accounting.ReportsTest do
   Критерий этапа 4: отчёты дают цифры, сходящиеся между собой и
   с журналом проводок.
   """
-  use Pulse.DataCase, async: true
+  use Pulse.DataCase, async: false
 
   import Pulse.Factory
   require Ash.Query
 
-  alias Pulse.Accounting.Entries
   alias Pulse.Accounting.Posting
   alias Pulse.Accounting.Reports
   alias Pulse.Core
